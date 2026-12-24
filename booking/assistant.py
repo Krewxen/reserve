@@ -41,6 +41,7 @@ def features(text):
         if len(word) < 3 or word in {"нужен", "нужно", "завтра", "сегодня", "для", "проверить", "измерить"}:
             continue
         vector[word] += 2
+        vector["prefix:" + word[:3]] += 2
         for pos in range(len(word) - 2):
             vector[word[pos:pos + 3]] += 1
     return vector

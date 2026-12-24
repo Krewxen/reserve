@@ -1,12 +1,14 @@
+from secrets import token_urlsafe
+
 from django.contrib.auth.models import User
 from django.test import Client, TestCase, override_settings
-from django.urls import reverse
 
 
 class Accounts(TestCase):
     def setUp(self):
+        password = token_urlsafe(18)
         self.data = {"first_name": "Иван Петров", "username": "Ivan",
-                     "password1": "example_For_tests742", "password2": "example_For_tests742"}
+                     "password1": password, "password2": password}
 
     def test_registration_hash_and_role(self):
         self.data["is_staff"] = True
@@ -23,7 +25,7 @@ class Accounts(TestCase):
         self.assertEqual(User.objects.count(), 1)
 
     def test_weak_empty_and_mismatched_password(self):
-        for one, two in [("", ""), ("123456", "123456"), ("example_For_tests742", "different")]:
+        for one, two in [("", ""), ("1" * 6, "1" * 6), (self.data["password1"], "different")]:
             self.client.post("/register/", {**self.data, "password1": one, "password2": two})
             self.assertFalse(User.objects.exists())
 
