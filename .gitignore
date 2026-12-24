@@ -1,0 +1,14 @@
+.venv/
+.env
+*.sqlite3*
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+data/
+runtime/
+*.zip
+*.bundle
