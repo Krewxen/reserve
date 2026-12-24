@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Заявка № {{ row.pk }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'bookings' %}">← Все заявки</a>
+<div class="columns">
+  <section class="panel">
+    <div class="heading"><h1>Заявка № {{ row.pk }}</h1><span class="tag {{ row.status }}">{{ row.label }}</span></div>
+    <h2>{{ row.equipment.name }}</h2>
+    <p class="hint">{{ row.equipment.code }} · {{ row.equipment.location }}</p>
+    <dl>
+      <dt>Сотрудник</dt><dd>{{ row.owner.first_name|default:row.owner.username }}</dd>
+      <dt>Начало</dt><dd>{{ row.start|date:'d.m.Y H:i' }}</dd>
+      <dt>Окончание</dt><dd>{{ row.end|date:'d.m.Y H:i' }}</dd>
+      <dt>Цель работы</dt><dd>{{ row.purpose }}</dd>
+    </dl>
+    {% if row.open %}
+    {% if user.is_staff and row.status == 'pending' %}
+    <form method="post" action="{% url 'action' row.pk %}">
+      {% csrf_token %}<input type="hidden" name="version" value="{{ row.version }}">
+      <label>Комментарий к решению<textarea name="reason" maxlength="240" rows="2" placeholder="При отказе укажите причину"></textarea></label>
+      <div class="inline"><button class="primary" name="action" value="approve">Подтвердить</button><button name="action" value="reject">Отклонить</button></div>
+    </form>
+    {% endif %}
+    {% if row.owner_id == user.pk %}
+    <form method="post" action="{% url 'action' row.pk %}" class="inline">
+      {% csrf_token %}<input type="hidden" name="version" value="{{ row.version }}">
+      {% if row.editable %}<a class="button" href="{% url 'edit' row.pk %}">Изменить</a>{% endif %}
+      <button class="danger" name="action" value="cancel">Отменить заявку</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </section>
+  <aside class="panel">
+    <h2>История заявки</h2>
+    {% for event in events %}
+    <div class="event">
+      <small>{{ event.created|date:'d.m.Y H:i' }} · {{ event.actor.first_name|default:event.actor.username }}</small>
+      <strong>{{ event.action }}</strong><p>{{ event.detail }}</p>
+    </div>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

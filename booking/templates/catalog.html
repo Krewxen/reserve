@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Оборудование{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>Оборудование</h1><p class="hint">Выберите прибор и время для работы</p></div>
+  {% if user.is_staff %}<a class="button primary" href="{% url 'add' %}">+ Добавить прибор</a>{% endif %}
+</div>
+<section class="assistant">
+  <div class="ai-heading"><span class="star" aria-hidden="true">✦</span> Подбор по задаче</div>
+  <form method="get" class="inline">
+    <input name="task" maxlength="240" required aria-label="Задача для ИИ-помощника" placeholder="Например, завтра с 10 до 12 проверить, где уходит тепло" value="{{ task }}">
+    <button class="primary">Подобрать</button>
+  </form>
+  {% if info %}<p role="status">{{ info }}</p>{% endif %}
+</section>
+<form class="filter panel" method="get">
+  <label>Поиск<input type="search" name="q" value="{{ q }}" placeholder="Название или номер"></label>
+  <label>Категория<select name="category"><option value="">Все категории</option>
+    {% for code,label in categories %}<option value="{{ code }}" {% if code == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>
+  <label>Начало{{ slots.start }}</label>
+  <label>Окончание{{ slots.end }}</label>
+  <button>Проверить</button>
+  <label class="check"><input type="checkbox" name="free" value="1" {% if free %}checked{% endif %}> Только свободные</label>
+  <a href="/">Сбросить</a>
+  {{ slots.errors }}
+</form>
+<div class="grid">
+  {% for device in devices %}
+  <article class="card">
+    <div class="photo"><div class="tool {{ device.category }}" aria-hidden="true"></div>
+      <span class="tag {% if device.busy %}busy{% elif interval %}free{% endif %}">{% if not interval %}Уточните время{% elif device.busy %}Занят{% else %}Свободен{% endif %}</span>
+      <small>{{ device.code }}</small>
+    </div>
+    <div class="card-body">
+      <h2>{{ device.name }}</h2>
+      <p class="hint">{{ device.location }}</p>
+      <p>{{ device.description }}</p>
+      <div class="inline">
+        <a class="button {% if not device.busy %}primary{% endif %}" href="{% url 'book' device.pk %}?{{ device.args }}">{% if device.busy %}Выбрать другое время{% else %}Забронировать{% endif %}</a>
+        {% if user.is_staff %}<a href="{% url 'equipment_edit' device.pk %}">Изменить</a>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% empty %}<p class="empty">Приборы не найдены. Измените условия поиска.</p>{% endfor %}
+</div>
+{% endblock %}

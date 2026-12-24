@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Бронирование{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'catalog' %}">← Оборудование</a>
+<div class="columns">
+<section class="panel">
+  <h1>{% if edit %}Изменить заявку{% else %}Бронирование{% endif %}</h1>
+  <p class="hint">От 15 минут до 24 часов · Ближайшие 90 дней</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.version }}{{ form.version.errors }}
+    <div class="pair">
+      <label>Начало{{ form.start }}{{ form.start.errors }}</label>
+      <label>Окончание{{ form.end }}{{ form.end.errors }}</label>
+    </div>
+    {% if alternatives %}
+    <div class="suggestions">
+      <strong>Ближайшее свободное время</strong>
+      {% for start,end in alternatives %}
+      <button type="button" class="slot" data-start="{{ start|date:'Y-m-d\TH:i' }}" data-end="{{ end|date:'Y-m-d\TH:i' }}">{{ start|date:'d.m H:i' }} – {{ end|date:'d.m H:i' }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <label>Цель работы{{ form.purpose }}{{ form.purpose.errors }}</label>
+    <button class="primary">{% if edit %}Сохранить изменения{% else %}Отправить заявку{% endif %}</button>
+  </form>
+</section>
+<aside class="panel">
+  <div class="tool {{ device.category }}" aria-hidden="true"></div>
+  <h2>{{ device.name }}</h2>
+  <p class="hint">{{ device.code }} · {{ device.location }}</p>
+  <h3>Занятые интервалы</h3>
+  {% for b in schedule %}<p class="period">{{ b.start|date:'d.m.Y H:i' }} – {{ b.end|date:'d.m.Y H:i' }}</p>
+  {% empty %}<p>Нет предстоящих бронирований.</p>{% endfor %}
+</aside>
+</div>
+<script src="/assets/slots.js"></script>
+{% endblock %}

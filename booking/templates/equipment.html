@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Карточка прибора{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{% if item %}Изменить прибор{% else %}Новый прибор{% endif %}</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Сохранить</button> <a class="button" href="/">Отмена</a></form>
+  {% if item %}<form method="post" action="{% url 'archive' item.pk %}">{% csrf_token %}<button class="danger">Перенести в архив</button></form>{% endif %}
+</section>
+{% endblock %}

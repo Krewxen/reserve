@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Заявки{% endblock %}
+{% block content %}
+<div class="heading"><h1>{% if user.is_staff %}Все заявки{% else %}Мои заявки{% endif %}</h1><a class="button primary" href="/">Выбрать прибор</a></div>
+<div class="tabs">
+  <a href="?tab=active" {% if tab != 'archive' %}aria-current="page"{% endif %}>Активные</a>
+  <a href="?tab=archive" {% if tab == 'archive' %}aria-current="page"{% endif %}>Архив</a>
+  <form method="get" class="inline">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <select name="status" aria-label="Статус">
+      <option value="">Все статусы</option>
+      {% for code,label in statuses %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button>Показать</button>
+  </form>
+</div>
+<section class="panel list">
+{% for b in rows %}
+  <a class="row" href="{% url 'detail' b.pk %}">
+    <span><small>№ {{ b.pk }} · {{ b.equipment.code }}</small><strong>{{ b.equipment.name }}</strong></span>
+    <span>{{ b.start|date:'d.m.Y H:i' }} – {{ b.end|date:'d.m.Y H:i' }}<small>{{ b.owner.first_name|default:b.owner.username }}</small></span>
+    <span class="tag {{ b.status }}">{{ b.label }}</span>
+  </a>
+{% empty %}<p class="empty">В этом разделе пока нет заявок.</p>{% endfor %}
+</section>
+{% endblock %}
