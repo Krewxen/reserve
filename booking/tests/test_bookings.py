@@ -185,3 +185,22 @@ class Reservations(TestCase):
         self.assertContains(response, "тепловизоры")
         self.assertContains(response, self.start.strftime("%Y-%m-%dT%H:%M"))
         self.assertFalse(Booking.objects.exists())
+
+    def test_catalog_does_not_copy_search_text_into_purpose(self):
+        response = self.client.get("/", {"task": "Завтра с 10 до 12 найти теплопотери"})
+        self.assertNotContains(response, "purpose=")
+        self.assertNotContains(self.client.get(self.url, {"purpose": "Прежний интервал"}), "Прежний интервал")
+
+    def test_catalog_queries_do_not_grow_per_item(self):
+        with self.assertNumQueries(3):
+            self.client.get("/")
+        Equipment.objects.create(code="TV2", name="Другой прибор", category="thermal",
+                                 location="Склад", description="Съёмка")
+        with self.assertNumQueries(3):
+            self.client.get("/")
+
+    def test_availability_proposals_preserve_duration(self):
+        self.create()
+        response = self.client.post(self.url, self.data())
+        self.assertContains(response, "Ближайшее свободное время")
+        self.assertEqual(response.context["alternatives"], [(self.end, self.end + timedelta(hours=2))])

@@ -6,7 +6,7 @@
   {% if user.is_staff %}<a class="button primary" href="{% url 'add' %}">+ Добавить прибор</a>{% endif %}
 </div>
 <section class="assistant">
-  <div class="ai-heading"><span class="star" aria-hidden="true">✦</span> Подбор по задаче</div>
+  <div class="ai-heading"><span class="star" aria-hidden="true">✦</span> Подбор по задаче с ИИ</div>
   <form method="get" class="inline">
     <input name="task" maxlength="240" required aria-label="Задача для ИИ-помощника" placeholder="Например, завтра с 10 до 12 проверить, где уходит тепло" value="{{ task }}">
     <button class="primary">Подобрать</button>
@@ -18,12 +18,12 @@
   <label>Категория<select name="category"><option value="">Все категории</option>
     {% for code,label in categories %}<option value="{{ code }}" {% if code == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select></label>
-  <label>Начало{{ slots.start }}</label>
-  <label>Окончание{{ slots.end }}</label>
+  <label>Начало{{ slots.start }}{{ slots.start.errors }}</label>
+  <label>Окончание{{ slots.end }}{{ slots.end.errors }}</label>
   <button>Проверить</button>
   <label class="check"><input type="checkbox" name="free" value="1" {% if free %}checked{% endif %}> Только свободные</label>
   <a href="/">Сбросить</a>
-  {{ slots.errors }}
+  {{ slots.non_field_errors }}
 </form>
 <div class="grid">
   {% for device in devices %}

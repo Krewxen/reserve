@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -39,10 +39,9 @@ def initial_slots():
     return {"start": start, "end": start + timedelta(hours=2)}
 
 
-def query_args(start, end, purpose=""):
+def query_args(start, end):
     return urlencode({"start": timezone.localtime(start).strftime("%Y-%m-%dT%H:%M"),
-                      "end": timezone.localtime(end).strftime("%Y-%m-%dT%H:%M"),
-                      "purpose": purpose})
+                      "end": timezone.localtime(end).strftime("%Y-%m-%dT%H:%M")})
 
 
 @login_required
@@ -81,12 +80,13 @@ def catalog(request):
     else:
         data = slots.cleaned_data if slots.is_bound else slots.initial
         interval = data["start"], data["end"]
+    if interval:
+        rows = rows.annotate(busy=Exists(services.overlaps(OuterRef("pk"), *interval)))
+        if free_only:
+            rows = rows.filter(busy=False)
     devices = []
     for device in rows:
-        device.busy = interval and services.overlaps(device, *interval).exists()
-        if free_only and device.busy:
-            continue
-        device.args = query_args(*interval, task) if interval else ""
+        device.args = query_args(*interval) if interval else ""
         devices.append(device)
     return render(request, "catalog.html", {"devices": devices, "slots": slots, "q": text,
         "category": category, "categories": Equipment.Category.choices, "free": free_only,
@@ -122,7 +122,6 @@ def make_booking(request, pk, edit=False):
             requested = Slots(request.GET)
             if requested.is_valid():
                 initial = requested.cleaned_data
-        initial["purpose"] = request.GET.get("purpose", "")[:240]
     form = BookingForm(request.POST if request.method == "POST" else None, initial=initial)
     alternatives = []
     if request.method == "POST" and form.is_valid():
@@ -229,6 +228,5 @@ def archive(request, pk):
     return redirect("catalog")
 
 
-def error_page(request, exception=None, status=404):
-    titles = {403: "Доступ ограничен", 404: "Страница недоступна", 500: "Не удалось выполнить запрос"}
-    return render(request, "error.html", {"title": titles[status]}, status=status)
+def error_page(request, exception):
+    return render(request, "error.html", {"title": "Страница недоступна"}, status=404)

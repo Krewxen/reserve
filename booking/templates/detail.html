@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Заявка № {{ row.pk }}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'bookings' %}">← Все заявки</a>
+<a class="back" href="{% url 'bookings' %}">← {% if user.is_staff %}Все заявки{% else %}Мои заявки{% endif %}</a>
 <div class="columns">
   <section class="panel">
     <div class="heading"><h1>Заявка № {{ row.pk }}</h1><span class="tag {{ row.status }}">{{ row.label }}</span></div>
