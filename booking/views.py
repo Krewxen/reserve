@@ -8,13 +8,12 @@ from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from . import services
 from .assistant import suggest
-from .forms import BookingForm, EquipmentForm, Slots
+from .forms import BookingForm, DecisionForm, EquipmentForm, Slots
 from .models import Booking, Equipment
 
 DB_ERROR = "База данных временно недоступна. Повторите попытку."
@@ -177,18 +176,18 @@ def action(request, pk):
     if (command == "cancel" and row.owner_id != request.user.pk) or (
             command in {"approve", "reject"} and not request.user.is_staff):
         return HttpResponseForbidden("Недостаточно прав.")
-    reason = request.POST.get("reason", "").strip()
-    if len(reason) > 240:
-        messages.error(request, "Пояснение должно быть не длиннее 240 символов.")
+    form = DecisionForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Проверьте действие, версию заявки и длину пояснения (до 240 символов).")
+        return redirect("detail", pk=pk)
+    try:
+        services.transition(request.user, pk, **form.cleaned_data)
+    except services.Conflict as exc:
+        messages.error(request, str(exc))
+    except DatabaseError:
+        messages.error(request, DB_ERROR)
     else:
-        try:
-            services.transition(request.user, pk, request.POST.get("version", ""), command, reason)
-        except services.Conflict as exc:
-            messages.error(request, str(exc))
-        except DatabaseError:
-            messages.error(request, DB_ERROR)
-        else:
-            messages.success(request, "Состояние заявки обновлено.")
+        messages.success(request, "Состояние заявки обновлено.")
     return redirect("detail", pk=pk)
 
 

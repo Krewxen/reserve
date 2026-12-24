@@ -64,3 +64,9 @@ class BookingForm(Slots):
     purpose = forms.CharField(label="Цель работы", max_length=240, widget=forms.Textarea(
         attrs={"rows": 3, "placeholder": "Например, проверка теплоизоляции фасада"}))
     version = forms.IntegerField(required=False, widget=forms.HiddenInput, min_value=1)
+
+
+class DecisionForm(forms.Form):
+    version = forms.IntegerField(min_value=1, max_value=2147483647)
+    action = forms.ChoiceField(choices=[("approve", "Подтвердить"), ("reject", "Отклонить"), ("cancel", "Отменить")])
+    reason = forms.CharField(max_length=240, required=False)

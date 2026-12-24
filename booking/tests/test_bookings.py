@@ -102,6 +102,19 @@ class Reservations(TestCase):
         self.assertFalse(overlaps(self.device, self.start, self.end).exists())
         self.assertContains(self.client.get("/bookings/?tab=archive"), "Отменена")
 
+    def test_decision_version_from_http(self):
+        row = self.create()
+        self.client.force_login(self.manager)
+        url = f"/bookings/{row.pk}/action/"
+        self.client.post(url, {"version": "1", "action": "approve"})
+        row.refresh_from_db()
+        self.assertEqual((row.version, row.status), (2, "approved"))
+        for value in ("1", "NaN", "", "-1"):
+            self.client.post(url, {"version": value, "action": "reject", "reason": "Повтор"})
+        row.refresh_from_db()
+        self.assertEqual((row.version, row.status), (2, "approved"))
+        self.assertEqual(row.events.count(), 2)
+
     def test_reject_reason_and_release(self):
         row = self.create()
         self.client.force_login(self.manager)
