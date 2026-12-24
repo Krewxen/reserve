@@ -1,0 +1,25 @@
+Оценить потери тепла у дверей	thermal	thermal
+Найти холодные участки на фасаде	thermal	thermal
+Термограмма щита	thermal	thermal
+Проверить нагрев подшипника	thermal	—
+Осмотреть теплоизоляцию чердака	thermal	thermal
+Сколько метров до стены?	range	range
+Сделать обмер коридора	range	range
+Нужен лазер для измерения длины	range	range
+Определить высоту комнаты	range	range
+Замерить площадь склада	range	range
+Протестировать кабель Ethernet	network	network
+Проверить разъём RJ45	network	network
+Найти обрыв витой пары	network	network
+Проверить сетевую линию в офисе	network	network
+Узнать, где пропала сеть	network	network
+Замерить напряжение аккумулятора	electric	electric
+Определить сопротивление провода	electric	electric
+Измерить ток в цепи	electric	electric
+Проверить заряд батарейки	electric	electric
+Нужен прибор для проверки вольтажа	electric	electric
+Забрать стул из кабинета	—	network
+Записаться на встречу	—	—
+Завтра с 10 до 12 нужен прибор	—	—
+Нужно окрасить стену	—	range
+Совпадений: 21 из 24

@@ -1,0 +1,74 @@
+Found 38 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages
+  Apply all migrations: auth, booking, contenttypes, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying booking.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+
+Creating test database for alias 'default' ('test-<id>.sqlite3')...
+
+Destroying old test database for alias 'default' ('test-<id>.sqlite3')...
+
+test_anonymous_access (booking.tests.test_accounts.Accounts.test_anonymous_access) ... ok
+test_csrf_required (booking.tests.test_accounts.Accounts.test_csrf_required) ... ok
+test_demo_disabled (booking.tests.test_accounts.Accounts.test_demo_disabled) ... ok
+test_demo_only_loopback (booking.tests.test_accounts.Accounts.test_demo_only_loopback) ... ok
+test_duplicate_login (booking.tests.test_accounts.Accounts.test_duplicate_login) ... ok
+test_invalid_username (booking.tests.test_accounts.Accounts.test_invalid_username) ... ok
+test_login_and_logout (booking.tests.test_accounts.Accounts.test_login_and_logout) ... ok
+test_registration_hash_and_role (booking.tests.test_accounts.Accounts.test_registration_hash_and_role) ... ok
+test_weak_empty_and_mismatched_password (booking.tests.test_accounts.Accounts.test_weak_empty_and_mismatched_password) ... ok
+test_wrong_password (booking.tests.test_accounts.Accounts.test_wrong_password) ... ok
+test_adjacent_allowed (booking.tests.test_bookings.Reservations.test_adjacent_allowed) ... ok
+test_ai_search_no_write (booking.tests.test_bookings.Reservations.test_ai_search_no_write) ... ok
+test_approval_and_immutable_time (booking.tests.test_bookings.Reservations.test_approval_and_immutable_time) ... ok
+test_archive_blocked_while_active (booking.tests.test_bookings.Reservations.test_archive_blocked_while_active) ... ok
+test_availability_proposals_preserve_duration (booking.tests.test_bookings.Reservations.test_availability_proposals_preserve_duration) ... ok
+test_bad_dates (booking.tests.test_bookings.Reservations.test_bad_dates) ... ok
+test_cancel_releases_slot (booking.tests.test_bookings.Reservations.test_cancel_releases_slot) ... ok
+test_catalog_crud (booking.tests.test_bookings.Reservations.test_catalog_crud) ... ok
+test_catalog_does_not_copy_search_text_into_purpose (booking.tests.test_bookings.Reservations.test_catalog_does_not_copy_search_text_into_purpose) ... ok
+test_catalog_queries_do_not_grow_per_item (booking.tests.test_bookings.Reservations.test_catalog_queries_do_not_grow_per_item) ... ok
+test_create_and_persist (booking.tests.test_bookings.Reservations.test_create_and_persist) ... ok
+test_database_constraint (booking.tests.test_bookings.Reservations.test_database_constraint) ... ok
+test_decision_version_from_http (booking.tests.test_bookings.Reservations.test_decision_version_from_http) ... ok
+test_edit_pending (booking.tests.test_bookings.Reservations.test_edit_pending) ... ok
+test_filter_and_api (booking.tests.test_bookings.Reservations.test_filter_and_api) ... ok
+test_foreign_booking (booking.tests.test_bookings.Reservations.test_foreign_booking) ... ok
+test_overlap (booking.tests.test_bookings.Reservations.test_overlap) ... ok
+test_owner_from_session (booking.tests.test_bookings.Reservations.test_owner_from_session) ... ok
+test_reject_reason_and_release (booking.tests.test_bookings.Reservations.test_reject_reason_and_release) ... ok
+test_rollback_on_event_failure (booking.tests.test_bookings.Reservations.test_rollback_on_event_failure) ... ok
+test_schedule_privacy (booking.tests.test_bookings.Reservations.test_schedule_privacy) ... ok
+test_staff_rights (booking.tests.test_bookings.Reservations.test_staff_rights) ... ok
+test_stale_edit (booking.tests.test_bookings.Reservations.test_stale_edit) ... ok
+test_only_one_reservation (booking.tests.test_concurrency.ConcurrentRequests.test_only_one_reservation) ... ok
+test_categories (booking.tests.test_assistant.Assistant.test_categories) ... ok
+test_date_rollover (booking.tests.test_assistant.Assistant.test_date_rollover) ... ok
+test_invalid_period (booking.tests.test_assistant.Assistant.test_invalid_period) ... ok
+test_unknown (booking.tests.test_assistant.Assistant.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 4.102s
+
+OK
+Destroying test database for alias 'default' ('test-<id>.sqlite3')...
