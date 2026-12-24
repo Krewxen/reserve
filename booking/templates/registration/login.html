@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="entry">
+  <section class="panel">
+    <div class="eyebrow">Рабочее пространство</div>
+    <h1>Вход в «Резерв»</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="primary wide">Войти</button>
+    </form>
+    <p class="hint">Впервые здесь? <a href="{% url 'register' %}">Создать аккаунт</a></p>
+  </section>
+  {% if demo %}
+  <section class="panel demo">
+    <div class="eyebrow">Учебные данные</div>
+    <h2>Быстрый вход</h2>
+    <p>Выберите роль для проверки сценария. Данные демонстрации хранятся отдельно.</p>
+    <form method="post" action="{% url 'demo' 'anna' %}">{% csrf_token %}<button>Анна Волкова <small>Сотрудник</small></button></form>
+    <form method="post" action="{% url 'demo' 'igor' %}">{% csrf_token %}<button>Игорь Орлов <small>Сотрудник</small></button></form>
+    <form method="post" action="{% url 'demo' 'manager' %}">{% csrf_token %}<button>Олег Смирнов <small>Ответственный</small></button></form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
