@@ -56,6 +56,22 @@ class Reservations(TestCase):
             response = self.client.post(path, self.data()) if suffix else self.client.get(path)
             self.assertEqual(response.status_code, 404)
 
+    def test_foreign_decisions_are_blocked(self):
+        row = self.create()
+        for user, command, status in (
+            (self.b, "cancel", 404),
+            (self.b, "approve", 404),
+            (self.b, "reject", 404),
+            (self.manager, "cancel", 403),
+        ):
+            with self.subTest(user=user.username, command=command):
+                self.client.force_login(user)
+                response = self.action(row, command, "Проверка прав")
+                self.assertEqual(response.status_code, status)
+                row.refresh_from_db()
+                self.assertEqual((row.status, row.version), ("pending", 1))
+                self.assertEqual(row.events.count(), 1)
+
     def test_overlap(self):
         self.create()
         for start, end in [(self.start, self.end), (self.start - timedelta(minutes=30), self.start + timedelta(minutes=30)),

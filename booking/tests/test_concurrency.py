@@ -12,18 +12,24 @@ from booking.services import Conflict, reserve
 
 
 class ConcurrentRequests(TransactionTestCase):
-    def test_only_one_reservation(self):
-        users = [User.objects.create_user(username=name) for name in ["one", "two"]]
-        device = Equipment.objects.create(code="TV", name="Тепловизор", category="thermal",
-                                          location="Склад", description="Съёмка")
-        start = (timezone.now() + timedelta(days=1)).replace(second=0, microsecond=0)
-        data = {"start": start, "end": start + timedelta(hours=1), "purpose": "Осмотр"}
+    def setUp(self):
+        self.users = [User.objects.create_user(username=name) for name in ["one", "two"]]
+        self.device = Equipment.objects.create(code="TV", name="Тепловизор", category="thermal",
+                                               location="Склад", description="Съёмка")
+        self.start = (timezone.localtime() + timedelta(days=1)).replace(hour=10, minute=0, second=0, microsecond=0)
+
+    def period(self, offset):
+        start = self.start + timedelta(hours=offset)
+        return {"start": start, "end": start + timedelta(hours=2), "purpose": "Осмотр"}
+
+    def submit_together(self, first, second):
         barrier = Barrier(2)
 
-        def try_booking(user):
+        def try_booking(pair):
+            user, data = pair
             try:
                 barrier.wait(timeout=5)
-                reserve(user, device.pk, data)
+                reserve(user, self.device.pk, data)
                 return "created"
             except Conflict:
                 return "conflict"
@@ -31,7 +37,23 @@ class ConcurrentRequests(TransactionTestCase):
                 connections.close_all()
 
         with ThreadPoolExecutor(max_workers=2) as pool:
-            outcomes = list(pool.map(try_booking, users))
+            return list(pool.map(try_booking, zip(self.users, (first, second))))
+
+    def test_only_one_reservation(self):
+        outcomes = self.submit_together(self.period(0), self.period(0))
         self.assertCountEqual(outcomes, ["created", "conflict"])
         self.assertEqual(Booking.objects.count(), 1)
         self.assertEqual(Event.objects.count(), 1)
+
+    def test_same_interval_after_existing_booking(self):
+        reserve(self.users[0], self.device.pk, self.period(0))
+        outcomes = self.submit_together(self.period(2), self.period(2))
+        self.assertCountEqual(outcomes, ["created", "conflict"])
+        self.assertEqual(Booking.objects.count(), 2)
+        self.assertEqual(Event.objects.count(), 2)
+
+    def test_concurrent_adjacent_intervals(self):
+        outcomes = self.submit_together(self.period(0), self.period(2))
+        self.assertEqual(outcomes, ["created", "created"])
+        self.assertEqual(Booking.objects.count(), 2)
+        self.assertEqual(Event.objects.count(), 2)
